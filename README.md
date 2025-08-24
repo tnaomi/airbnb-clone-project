@@ -14,7 +14,7 @@
 5. **Review System**: Allow users to leave reviews and ratings for properties.
 6. **Data Optimization**: Ensure efficient data retrieval and storage through database optimizations.
 
-## 🛠️ Features Overview
+## 🛠️ Features Breakdown
 
 ### 1. API Documentation
 
@@ -78,6 +78,160 @@
 3. **DevOps Engineer**: Handles deployment, monitoring, and scaling of the backend services.
 4. **QA Engineer**: Ensures the backend functionalities are thoroughly tested and meet quality standards.
 
+## Database Design
+
+### 1. Users
+
+This defines the authenticated user accessing system and is used to also set permissions.
+
+- `user_id`: `Primary Key`, `UUID`, `max length 36`
+- `first_name`: First name of the user, `string`, `not nullable`, `max length 50`
+- `last_name`: User's last name, `string`, `not nullable`, `max length 50`
+- `middle_name`: User's middle name, `string`, `optional`
+- `date_of_birth`: User's date of birth, can be used to personalise listings, `date string`, `not nullable`
+- `created_by`: User who created this record, `UUID`, `not nullable`, `not editable`
+- `created_at`: Date of record creation, `date string`, `not nullable`, `auto now`, `not editable`
+- `updated_by`: User who updated this record, `UUID`, `nullable`, `editable`
+- `updated_at`: Date of record update, `date string`, `nullable`, `auto now`, `editable`
+- `deleted_by`: User who deleted this record, `UUID`, `nullable`, `editable`
+- `deleted_at`: Date of record archival, `date string`, `nullable`, `auto now`, `editable`
+
+Relation
+
+`attribute`: One to Many, on `attribute_id`
+
+### 2. Address
+
+Polymorphic table storing addresses, scalable
+
+- `address_id`: `Primary Key`, `UUID`, `max length 36`
+- `entity_id`: `UUID`, `max length 36`
+- `entity_type`: Entity type associated with the address eg `User`, `Property`
+- `address_type`: Address type eg `Postal`, `Billing`, `Residential`
+- `address_line_1`: First address line, `string`, `not nullable`
+- `address_line_2`: Second address line, `string`, `nullable`
+- `city`: City name, `string`, `not nullable`, `max length 50`
+- `country`: Country name, `string`, `not nullable`, `max length 50`
+- `postal code`: Postal code, `string`, `not nullable`, `max length 10`
+- `created_by`: User who created this record, `UUID`, `not nullable`, `not editable`
+- `created_at`: Date of record creation, `date string`, `not nullable`, `auto now`, `not editable`
+- `updated_by`: User who updated this record, `UUID`, `nullable`, `editable`
+- `updated_at`: Date of record update, `date string`, `nullable`, `auto now`, `editable`
+- `deleted_by`: User who deleted this record, `UUID`, `nullable`, `editable`
+- `deleted_at`: Date of record archival, `date string`, `nullable`, `auto now`, `editable`
+
+### 3. Property
+
+Defines the property listing
+
+- `property_id`: `Primary Key`, `UUID`, `max length 36`
+- `property_name`: Property name, `string`, `max length 50`, `not nullable`
+- `property_description`: Property description, `text`, `not nullable`
+- `year_built`: Date property was built, `year/date string`, `not nullable`, `max length 6`
+- `listing_price`: Price for property listing, `number`, `not nullable`
+- `created_by`: User who created this record, `UUID`, `not nullable`, `not editable`
+- `created_at`: Date of record creation, `date string`, `not nullable`, `auto now`, `not editable`
+- `updated_by`: User who updated this record, `UUID`, `nullable`, `editable`
+- `updated_at`: Date of record update, `date string`, `nullable`, `auto now`, `editable`
+- `deleted_by`: User who deleted this record, `UUID`, `nullable`, `editable`
+- `deleted_at`: Date of record archival, `date string`, `nullable`, `auto now`, `editable`
+
+### 4. Amenity
+
+Defines an amenity that is near a property
+
+- `amenity_id`: `Primary Key`, `UUID`, `max length 36`
+- `amenity_name`: Name of amenity, `string`, `max length 50`, `not nullable`
+- `amenity_description`: Description of the amenity, `text`, `not nullable`
+- `created_by`: User who created this record, `UUID`, `not nullable`, `not editable`
+- `created_at`: Date of record creation, `date string`, `not nullable`, `auto now`, `not editable`
+- `updated_by`: User who updated this record, `UUID`, `nullable`, `editable`
+- `updated_at`: Date of record update, `date string`, `nullable`, `auto now`, `editable`
+- `deleted_by`: User who deleted this record, `UUID`, `nullable`, `editable`
+- `deleted_at`: Date of record archival, `date string`, `nullable`, `auto now`, `editable`
+
+
+### 5. Attribute
+
+Stores property attributes
+
+- `attribute_id`: `Primary Key`, `UUID`, `max length 36`
+- `attribute_name`: Name of attribute, `string`, `max length 50`, `not nullable`
+- `attribute_type`: Type of attribute eg `number`, `string`, `string`, `max length 50`, `not nullable`
+- `attribute_description`: Description of attribute, `text`, `not nullable`
+- `created_by`: User who created this record, `UUID`, `not nullable`, `not editable`
+- `created_at`: Date of record creation, `date string`, `not nullable`, `auto now`, `not editable`
+- `updated_by`: User who updated this record, `UUID`, `nullable`, `editable`
+- `updated_at`: Date of record update, `date string`, `nullable`, `auto now`, `editable`
+- `deleted_by`: User who deleted this record, `UUID`, `nullable`, `editable`
+- `deleted_at`: Date of record archival, `date string`, `nullable`, `auto now`, `editable`
+
+### 6. Booking
+
+Defines a property booking
+
+- `booking_id`: `Primary Key`, `UUID`, `max length 36`
+- `property_id`: `FK`, `UUID`, `max length 36`
+- `user_id`: User making the booking, `FK`, `User`
+- `date_of_entry`: Booked start time, `date string`, `not nullable`
+- `date_of_exit`: Booked exit time, `date string`, `not nullable`
+- `created_by`: User who created this record, `UUID`, `not nullable`, `not editable`
+- `created_at`: Date of record creation, `date string`, `not nullable`, `auto now`, `not editable`
+- `updated_by`: User who updated this record, `UUID`, `nullable`, `editable`
+- `updated_at`: Date of record update, `date string`, `nullable`, `auto now`, `editable`
+- `deleted_by`: User who deleted this record, `UUID`, `nullable`, `editable`
+- `deleted_at`: Date of record archival, `date string`, `nullable`, `auto now`, `editable`
+
+Relation:
+
+- `User` on `user_id`
+- `Property` on `property_id`
+
+### 7. Review
+
+Defines a property review
+
+- `review_id`: `Primary Key`, `UUID`, `max length 36`
+- `booking_id`: `FK`, `UUID`, `max length 36`, `nullable`
+- `user_id`: `FK`, `User`
+- `property_id`: `FK`, `Property`
+- `review_title`: `string`, `max length 50`, `not nullable`
+- `review_stars`: `number`, `max 5`, `not nullable`, `default: 1`
+- `review_body`: `text`, `not nullable`
+- `created_by`: User who created this record, `UUID`, `not nullable`, `not editable`
+- `created_at`: Date of record creation, `date string`, `not nullable`, `auto now`, `not editable`
+- `updated_by`: User who updated this record, `UUID`, `nullable`, `editable`
+- `updated_at`: Date of record update, `date string`, `nullable`, `auto now`, `editable`
+- `deleted_by`: User who deleted this record, `UUID`, `nullable`, `editable`
+- `deleted_at`: Date of record archival, `date string`, `nullable`, `auto now`, `editable`
+
+Relation
+
+- `User` on `user_id`
+- `Booking` on `booking_id`
+- `Property` on `property_id`
+
+### 8. Payment
+
+Defines a payment
+
+- `payment_id`: `Primary Key`, `UUID`, `max length 36`
+- `booking_id`: `FK`, `Booking`
+- `payment_number`: `string`, `max length 20`
+- `payment_method`: `string`
+- `payment_reference`: `string`
+- `payment_reference_number`: `string`
+- `created_by`: User who created this record, `UUID`, `not nullable`, `not editable`
+- `created_at`: Date of record creation, `date string`, `not nullable`, `auto now`, `not editable`
+- `updated_by`: User who updated this record, `UUID`, `nullable`, `editable`
+- `updated_at`: Date of record update, `date string`, `nullable`, `auto now`, `editable`
+- `deleted_by`: User who deleted this record, `UUID`, `nullable`, `editable`
+- `deleted_at`: Date of record archival, `date string`, `nullable`, `auto now`, `editable`
+
+Relation:
+
+- `Booking` on `booking_id`
+
 ## 📈 API Documentation Overview
 
 **REST API**: Detailed documentation available through the OpenAPI standard, including endpoints for users, properties, bookings, and payments.
@@ -128,6 +282,81 @@
         PUT "/reviews/{review_id}/" # Update a specific review
         DELETE "/reviews/{review_id}/" # Delete a specific review
 ```
+
+
+## 🔒 API Security
+
+Securing backend APIs is critical to protecting sensitive data, ensuring trust, and maintaining the integrity of the system. Below are the key security measures implemented and why they are essential for this project:
+
+### 1. **Authentication**
+- **What it is:** Verifies the identity of a user or service making a request.
+- **Implementation:** JWT-based authentication, session cookies, and optional 2FA.
+- **Why it matters:** Prevents unauthorized access and ensures only valid users interact with protected endpoints (e.g., login, applications, payments).
+
+### 2. **Authorization**
+- **What it is:** Determines what authenticated users are allowed to do.
+- **Implementation:** Role-based and permission-based access control (RBAC/PBAC).
+- **Why it matters:** Ensures sensitive actions (e.g., approving licenses, accessing admin dashboards) are only performed by authorized roles.
+
+### 3. **Rate Limiting & Throttling**
+- **What it is:** Restricts the number of requests a client can make within a time frame.
+- **Implementation:** IP-based rate limiting on authentication and public APIs.
+- **Why it matters:** Protects the system from brute-force attacks and denial-of-service (DoS) attempts.
+
+### 4. **Data Protection**
+- **What it is:** Securing sensitive data in storage and transit.
+- **Implementation:** HTTPS/TLS for all requests, database encryption for sensitive fields (e.g., passwords, payment info).
+- **Why it matters:** Prevents data leaks, eavesdropping, and exposure of user information.
+
+### 5. **Input Validation & Sanitization**
+- **What it is:** Ensures only clean and expected data enters the system.
+- **Implementation:** Validation pipes and sanitizers for all user inputs.
+- **Why it matters:** Protects against SQL injection, XSS, and other injection-based attacks.
+
+### 6. **Audit Logging**
+- **What it is:** Records critical events such as logins, updates, and approvals.
+- **Implementation:** AuditTrail service linked to modules and user actions.
+- **Why it matters:** Provides accountability, helps trace suspicious activities, and supports compliance requirements.
+
+---
+
+### 🔑 Why Security is Crucial for This Project
+- **Protecting User Data:** User profiles, addresses, and IDs must remain private and secure.  
+- **Securing Payments:** Financial transactions require strict security to prevent fraud.  
+- **Maintaining Trust:** Users and regulators rely on the platform’s integrity.  
+- **Preventing Abuse:** Rate limiting and validation prevent malicious usage.  
+- **Compliance:** Regulatory and legal standards require strong security controls.
+
+
+
+
+## 🚀 CI/CD Pipeline
+
+### What is CI/CD?
+CI/CD stands for **Continuous Integration (CI)** and **Continuous Deployment/Delivery (CD)**.  
+It is a set of practices that automate the process of building, testing, and deploying applications.  
+
+- **Continuous Integration (CI):** Ensures that code changes are automatically tested and integrated into the main branch without breaking the application.  
+- **Continuous Deployment/Delivery (CD):** Automatically releases tested changes to staging or production environments, ensuring fast and reliable delivery of new features and fixes.  
+
+### Why is CI/CD Important?
+- **Faster Development Cycles:** Automates repetitive tasks (build, test, deploy) so developers can focus on writing code.  
+- **Improved Quality & Reliability:** Automated tests catch bugs early before they reach production.  
+- **Consistency:** Every deployment follows the same automated steps, reducing human error.  
+- **Scalability:** Makes it easier to handle frequent updates and multiple environments (dev, staging, production).  
+- **Developer Confidence:** Encourages smaller, incremental releases with less risk.  
+
+### Tools for CI/CD
+Several tools and technologies can be used to implement the CI/CD pipeline in this project:  
+
+- **GitHub Actions:** Automates builds, tests, and deployments directly from the GitHub repository.  
+- **Docker:** Provides containerized environments to ensure consistent builds and deployments across machines.  
+- **Docker Compose:** For orchestrating multi-service applications and scaling in production.  
+- **Testing:** Runs automated unit and integration tests during the CI process.
+- **Cloud Providers (AWS, GCP, Azure, DigitalOcean, Heroku or Vercel):** Hosts the deployed application in a scalable environment.  
+
+---
+By implementing a **CI/CD pipeline**, this project ensures smooth, secure, and reliable delivery of features — from commit to production.
 
 ## Additional Resources
 
